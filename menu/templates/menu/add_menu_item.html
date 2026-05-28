@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Добавление блюда - Eatland{% endblock %}
+
+{% block content %}
+<h2>🍽️ Добавление нового блюда</h2>
+
+<form method="post" action="{% url 'add_menu_item' %}">
+    {% csrf_token %}
+    
+    {% for field in form %}
+        <div style="margin-bottom: 20px;">
+            <label for="{{ field.id_for_label }}" style="display: block; font-weight: bold; margin-bottom: 5px;">
+                {{ field.label }}:
+            </label>
+            {{ field }}
+            {% if field.errors %}
+                <div style="color: red; font-size: 12px; margin-top: 5px;">
+                    {% for error in field.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+    
+    <button type="submit" style="background: #ff6b35; color: white; border: none; padding: 12px 30px; border-radius: 30px; cursor: pointer; font-size: 16px;">
+        ➕ Добавить блюдо
+    </button>
+</form>
+<form method="post" action="{% url 'add_menu_item' %}" enctype="multipart/form-data">
+</form>
+<p style="margin-top: 20px;">
+    <a href="{% url 'menu' %}">← Назад к меню</a>
+</p>
+{% endblock %}

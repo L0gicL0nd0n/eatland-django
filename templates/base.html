@@ -1,0 +1,305 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Eatland - Ресторан вкусной еды{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'menu/css/style.css' %}">
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-content">
+            <div class="logo">
+                <h1>🥗 Eatland</h1>
+                <p>Вкусно и быстро</p>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    {% for m in menu %}
+                        <li><a href="{% url m.url_name %}">{{ m.title }}</a></li>
+                    {% endfor %}
+                    <li><a href="{% url 'add_menu_item' %}">➕ Добавить блюдо</a></li>
+                    
+                   {% if user.is_authenticated %}
+    <li><a href="{% url 'users:profile' %}">{{ user.username }}</a></li>
+    <li><a href="{% url 'users:logout' %}">Выйти</a></li>
+{% else %}
+    <li><a href="{% url 'users:login' %}">Войти</a></li>
+    <li><a href="{% url 'users:register' %}">Регистрация</a></li>
+{% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container" style="display: flex; gap: 40px; margin-top: 40px;">
+        <!-- Sidebar -->
+        <aside class="sidebar" style="width: 280px;">
+            <h3>📂 Категории</h3>
+            <ul>
+                <li><a href="{% url 'menu' %}">🍽️ Все блюда</a></li>
+                {% for cat in categories %}
+                    <li><a href="{% url 'category' cat.slug %}">{{ cat.name }}</a></li>
+                {% endfor %}
+            </ul>
+            
+            <h3 style="margin-top: 30px;">🏷️ Теги</h3>
+            <div class="tags">
+                {% for tag in tags %}
+                    <a href="{% url 'tag' tag.slug %}" class="tag">#{{ tag.name }}</a>
+                {% endfor %}
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main style="flex: 1;">
+            {% block content %}
+            {% endblock %}
+        </main>
+    </div>
+
+    <footer class="footer">
+        <p>🥗 Eatland - Ресторан вкусной еды</p>
+        <p>© 2026 Eatland. Все права защищены.</p>
+        <p>📍 г. Москва, ул. Примерная, 1 | 📞 +7 (999) 123-45-67</p>
+    </footer>
+    <!-- AI Чат ассистент -->
+<style>
+    .ai-chat-button {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #ff6b35;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        font-size: 28px;
+        cursor: pointer;
+        z-index: 1000;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s;
+    }
+    .ai-chat-button:hover {
+        transform: scale(1.05);
+    }
+    .ai-chat-window {
+        position: fixed;
+        bottom: 100px;
+        right: 20px;
+        width: 350px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.25);
+        display: none;
+        z-index: 1000;
+        overflow: hidden;
+        border: 1px solid #eee;
+        flex-direction: column;
+    }
+    .ai-chat-header {
+        background: #ff6b35;
+        color: white;
+        padding: 12px 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .ai-chat-messages {
+        height: 350px;
+        overflow-y: auto;
+        padding: 15px;
+        background: #f9f9f9;
+    }
+    .message-user {
+        background: #ff6b35;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 15px;
+        max-width: 85%;
+        margin-left: auto;
+    }
+    .message-bot {
+        background: #e0e0e0;
+        color: #333;
+        padding: 8px 12px;
+        border-radius: 15px;
+        max-width: 85%;
+    }
+    .ai-chat-input-area {
+        padding: 12px;
+        background: white;
+        border-top: 1px solid #eee;
+        display: flex;
+        gap: 8px;
+    }
+    .ai-chat-input {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 25px;
+        outline: none;
+    }
+    .ai-chat-send {
+        background: #ff6b35;
+        color: white;
+        border: none;
+        border-radius: 25px;
+        padding: 10px 18px;
+        cursor: pointer;
+    }
+    .close-btn {
+        cursor: pointer;
+        font-size: 22px;
+        background: none;
+        border: none;
+        color: white;
+    }
+    .message-row {
+        margin-bottom: 10px;
+        display: flex;
+    }
+    .message-row.user {
+        justify-content: flex-end;
+    }
+    .message-row.bot {
+        justify-content: flex-start;
+    }
+</style>
+
+<div id="aiChatButton" class="ai-chat-button">
+    🤖
+</div>
+
+<div id="aiChatWindow" class="ai-chat-window">
+    <div class="ai-chat-header">
+        <strong>🤖 AI Шеф-повар Eatland</strong>
+        <button id="closeAiChat" class="close-btn">&times;</button>
+    </div>
+    <div id="aiChatMessages" class="ai-chat-messages">
+        <div class="message-row bot">
+            <div class="message-bot">
+                Привет! 👋 Я AI помощник ресторана Eatland.<br>
+                Спроси меня о:
+                <ul style="margin: 5px 0 0 20px;">
+                    <li>🍔 Меню и блюдах</li>
+                    <li>📍 Адресе и как добраться</li>
+                    <li>🕒 Часах работы</li>
+                    <li>📞 Контактах</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="ai-chat-input-area">
+        <input type="text" id="aiChatInput" class="ai-chat-input" placeholder="Напишите ваш вопрос...">
+        <button id="aiChatSend" class="ai-chat-send">➤</button>
+    </div>
+</div>
+
+<script>
+    const chatButton = document.getElementById('aiChatButton');
+    const chatWindow = document.getElementById('aiChatWindow');
+    const closeBtn = document.getElementById('closeAiChat');
+    const chatMessages = document.getElementById('aiChatMessages');
+    const chatInput = document.getElementById('aiChatInput');
+    const sendBtn = document.getElementById('aiChatSend');
+    
+    // Открыть/закрыть окно
+    chatButton.addEventListener('click', () => {
+        chatWindow.style.display = 'flex';
+    });
+    
+    closeBtn.addEventListener('click', () => {
+        chatWindow.style.display = 'none';
+    });
+    
+    // Добавить сообщение в чат
+    function addMessage(text, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message-row ${sender}`;
+        
+        const bubble = document.createElement('div');
+        bubble.className = sender === 'user' ? 'message-user' : 'message-bot';
+        bubble.textContent = text;
+        
+        messageDiv.appendChild(bubble);
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    // Показать индикатор печати
+    function showTypingIndicator() {
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'message-row bot';
+        typingDiv.id = 'typingIndicator';
+        typingDiv.innerHTML = '<div class="message-bot">🤔 Думаю...</div>';
+        chatMessages.appendChild(typingDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    // Скрыть индикатор печати
+    function hideTypingIndicator() {
+        const indicator = document.getElementById('typingIndicator');
+        if (indicator) indicator.remove();
+    }
+    
+    // Отправить сообщение
+    async function sendMessage() {
+        const message = chatInput.value.trim();
+        if (!message) return;
+        
+        // Добавляем сообщение пользователя
+        addMessage(message, 'user');
+        chatInput.value = '';
+        
+        // Показываем индикатор печати
+        showTypingIndicator();
+        
+        try {
+            const response = await fetch('/ai-chat/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ message: message })
+            });
+            
+            const data = await response.json();
+            hideTypingIndicator();
+            
+            if (data.answer) {
+                addMessage(data.answer, 'bot');
+            } else if (data.error) {
+                addMessage('❌ Ошибка: ' + data.error, 'bot');
+            } else {
+                addMessage('❌ Неизвестная ошибка', 'bot');
+            }
+        } catch (error) {
+            hideTypingIndicator();
+            addMessage('❌ Ошибка соединения. Попробуйте позже.', 'bot');
+        }
+    }
+    
+    // Отправка по кнопке
+    sendBtn.addEventListener('click', sendMessage);
+    
+    // Отправка по Enter
+    chatInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendMessage();
+    });
+    
+    // Закрыть при клике вне окна
+    document.addEventListener('click', (event) => {
+        if (!chatWindow.contains(event.target) && !chatButton.contains(event.target)) {
+            chatWindow.style.display = 'none';
+        }
+    });
+</script>
+</body>
+</html>

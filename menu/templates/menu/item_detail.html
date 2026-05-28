@@ -1,0 +1,35 @@
+<article>
+    <h2>{{ item.emoji }} {{ item.name }}</h2>
+    
+    <div style="font-size: 24px; color: green; margin: 20px 0;">
+        Цена: ${{ item.price }}
+    </div>
+    
+    <div style="margin: 20px 0;">
+        <strong>Категория:</strong> {{ item.get_category_display }}
+    </div>
+    
+    <!-- Отображение тегов -->
+    {% if item.tags.all %}
+        <div style="margin: 20px 0;">
+            <strong>Теги:</strong>
+            {% for tag in item.tags.all %}
+                <a href="{% url 'tag' tag.slug %}" style="display: inline-block; background: #eee; padding: 2px 8px; margin-right: 5px; border-radius: 15px; font-size: 12px; text-decoration: none; color: #666;">
+                    #{{ tag.name }}
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+    
+    <div style="margin: 20px 0;">
+        <p>{{ item.description }}</p>
+    </div>
+    
+    <div style="color: gray; font-size: 12px;">
+        Добавлено: {{ item.created_at|date:"d.m.Y H:i" }}
+    </div>
+</article>
+
+<p style="margin-top: 20px;">
+    <a href="{% url 'menu' %}">← Назад к меню</a>
+</p>

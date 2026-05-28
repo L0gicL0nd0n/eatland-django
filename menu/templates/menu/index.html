@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - Eatland{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <h1>🥗 Добро пожаловать в Eatland!</h1>
+    <p>Лучшая еда в городе. Готовим с любовью с 2026 года.</p>
+    <a href="{% url 'menu' %}" class="btn" style="margin-top: 30px; display: inline-block;">Смотреть меню →</a>
+</section>
+
+<!-- Popular Dishes -->
+<h2 class="section-title">🔥 <span>Популярные</span> блюда</h2>
+
+{% if items %}
+    <div class="popular-grid">
+        {% for item in items %}
+            <div class="popular-card">
+                <!-- Фото (если есть) или эмодзи -->
+                <div style="height: 200px; background: linear-gradient(135deg, #ff6b35, #ff8c5a); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                    {% if item.photo %}
+                        <img src="{{ item.photo.url }}" alt="{{ item.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                        <span style="font-size: 80px;">{{ item.image_emoji }}</span>
+                    {% endif %}
+                </div>
+                <div class="popular-card-content">
+                    <h3>{{ item.name }}</h3>
+                    <p class="description">{{ item.description|truncatewords:12 }}</p>
+                    <p class="price">${{ item.price }}</p>
+                    
+                    <!-- Теги -->
+                    {% if item.tags.all %}
+                        <div class="tags" style="margin-bottom: 15px;">
+                            {% for tag in item.tags.all %}
+                                <span class="tag">#{{ tag.name }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <a href="{% url 'menu_item' item.id %}" class="btn">Подробнее</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p style="text-align: center;">Нет блюд для отображения.</p>
+{% endif %}
+{% endblock %}
